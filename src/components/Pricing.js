@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { HiOutlineCheck, HiOutlineSparkles } from 'react-icons/hi2';
+import { useAuth } from '@/context/AuthContext';
 
 const plans = [
   {
@@ -69,6 +70,7 @@ const cardVariants = {
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false);
+  const { setAuthModalOpen, setAuthModalMode, setSelectedPlan } = useAuth() || {};
 
   return (
     <section className="relative py-20 sm:py-28 overflow-hidden">
@@ -181,6 +183,12 @@ export default function Pricing() {
 
                   {/* CTA */}
                   <motion.button
+                    onClick={() => {
+                      if (setSelectedPlan) setSelectedPlan(plan.name);
+                      if (setAuthModalMode) setAuthModalMode('signup');
+                      if (setAuthModalOpen) setAuthModalOpen(true);
+                      // TODO: integrate payment provider (Razorpay/Stripe) here
+                    }}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     className={`w-full py-3 rounded-xl text-sm font-semibold transition-all duration-300 ${

@@ -28,9 +28,21 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const { darkMode, toggleTheme } = useTheme() || {};
-  const { user, logout } = useAuth() || {};
+  const { user, logout, authModalOpen, setAuthModalOpen, setAuthModalMode } = useAuth() || {};
+
+  useEffect(() => {
+    // Check if auth is required from middleware redirect
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('auth') === 'required') {
+      if (setAuthModalMode) setAuthModalMode('login');
+      if (setAuthModalOpen) setAuthModalOpen(true);
+      
+      // Clean up the URL query param
+      const newUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState(null, '', newUrl);
+    }
+  }, [setAuthModalOpen, setAuthModalMode]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -126,7 +138,7 @@ export default function Navbar() {
                 </div>
               ) : (
                 <motion.button
-                  onClick={() => setAuthModalOpen(true)}
+                  onClick={() => { if (setAuthModalMode) setAuthModalMode('login'); if (setAuthModalOpen) setAuthModalOpen(true); }}
                   className="hidden sm:inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-500 shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-shadow"
                   whileHover={{ scale: 1.05, y: -1 }}
                   whileTap={{ scale: 0.95 }}
@@ -228,7 +240,7 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  onClick={() => { setMobileMenuOpen(false); setAuthModalOpen(true); }}
+                  onClick={() => { setMobileMenuOpen(false); if (setAuthModalMode) setAuthModalMode('login'); if (setAuthModalOpen) setAuthModalOpen(true); }}
                   className="mt-6 w-full py-3 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-500 shadow-lg"
                 >
                   Login / Signup

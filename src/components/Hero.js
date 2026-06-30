@@ -1,6 +1,9 @@
 'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
 import {
   HiOutlineMapPin,
   HiOutlineMagnifyingGlass,
@@ -15,6 +18,40 @@ const floatingCards = [
 ];
 
 export default function Hero() {
+  const router = useRouter();
+  const { user, setAuthModalOpen, setAuthModalMode } = useAuth() || {};
+  const [location, setLocation] = useState('');
+  const [budgetRange, setBudgetRange] = useState('');
+  const [roomType, setRoomType] = useState('');
+
+  const handleExploreRooms = () => {
+    const el = document.getElementById('explore');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      router.push('/properties');
+    }
+  };
+
+  const handleListProperty = () => {
+    if (user) {
+      router.push('/list-property');
+    } else {
+      if (setAuthModalMode) setAuthModalMode('signup');
+      if (setAuthModalOpen) setAuthModalOpen(true);
+    }
+  };
+
+  const handleSearch = () => {
+    let maxBudget = 15000;
+    if (budgetRange === '₹3,000 - ₹5,000') maxBudget = 5000;
+    else if (budgetRange === '₹5,000 - ₹8,000') maxBudget = 8000;
+    else if (budgetRange === '₹8,000 - ₹12,000') maxBudget = 12000;
+    else if (budgetRange === '₹12,000+') maxBudget = 15000;
+
+    router.push(`/properties?location=${location}&budget=${maxBudget}&roomType=${roomType}`);
+  };
+
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
       {/* Animated background orbs */}
@@ -102,14 +139,20 @@ export default function Hero() {
               <HiOutlineMapPin className="w-5 h-5 text-purple-500 shrink-0" />
               <input
                 type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
                 placeholder="Where are you looking?"
-                className="w-full bg-transparent text-sm outline-none placeholder-gray-400 dark:placeholder-gray-500"
+                className="w-full bg-transparent text-sm outline-none placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-200"
               />
             </div>
 
             {/* Budget */}
             <div className="sm:w-44">
-              <select className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-xl px-4 py-3 text-sm outline-none text-gray-600 dark:text-gray-300 cursor-pointer appearance-none">
+              <select
+                value={budgetRange}
+                onChange={(e) => setBudgetRange(e.target.value)}
+                className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-xl px-4 py-3 text-sm outline-none text-gray-600 dark:text-gray-300 cursor-pointer appearance-none"
+              >
                 <option value="">Budget</option>
                 <option>₹3,000 - ₹5,000</option>
                 <option>₹5,000 - ₹8,000</option>
@@ -120,7 +163,11 @@ export default function Hero() {
 
             {/* Room Type */}
             <div className="sm:w-40">
-              <select className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-xl px-4 py-3 text-sm outline-none text-gray-600 dark:text-gray-300 cursor-pointer appearance-none">
+              <select
+                value={roomType}
+                onChange={(e) => setRoomType(e.target.value)}
+                className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-xl px-4 py-3 text-sm outline-none text-gray-600 dark:text-gray-300 cursor-pointer appearance-none"
+              >
                 <option value="">Room Type</option>
                 <option>Single</option>
                 <option>Double</option>
@@ -131,6 +178,7 @@ export default function Hero() {
 
             {/* Search Button */}
             <motion.button
+              onClick={handleSearch}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-500 text-white text-sm font-semibold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-shadow"
@@ -149,6 +197,7 @@ export default function Hero() {
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <motion.button
+            onClick={handleExploreRooms}
             whileHover={{ scale: 1.05, y: -2 }}
             whileTap={{ scale: 0.95 }}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-500 text-white font-semibold shadow-xl shadow-purple-500/25 hover:shadow-purple-500/40 transition-shadow"
@@ -158,6 +207,7 @@ export default function Hero() {
           </motion.button>
 
           <motion.button
+            onClick={handleListProperty}
             whileHover={{ scale: 1.05, y: -2 }}
             whileTap={{ scale: 0.95 }}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full glass-card font-semibold text-gray-700 dark:text-gray-200 hover:bg-white/50 dark:hover:bg-slate-700/50 transition-colors"

@@ -1,12 +1,11 @@
 'use client';
-import { useState } from 'react';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { properties } from '@/data/properties';
+import FavoriteButton from '@/components/FavoriteButton';
 import {
   HiOutlineMapPin,
   HiOutlineStar,
-  HiOutlineHeart,
-  HiHeart,
   HiOutlineCheckBadge,
   HiOutlineArrowRight,
 } from 'react-icons/hi2';
@@ -25,14 +24,6 @@ const cardVariants = {
 };
 
 export default function FeaturedProperties() {
-  const [favorites, setFavorites] = useState([]);
-
-  const toggleFavorite = (id) => {
-    setFavorites(prev =>
-      prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
-    );
-  };
-
   const featured = properties.filter(p => p.featured);
 
   return (
@@ -89,18 +80,9 @@ export default function FeaturedProperties() {
                 )}
 
                 {/* Favorite Button */}
-                <motion.button
-                  onClick={(e) => { e.stopPropagation(); toggleFavorite(property.id); }}
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.8 }}
-                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex items-center justify-center"
-                >
-                  {favorites.includes(property.id) ? (
-                    <HiHeart className="w-5 h-5 text-red-500" />
-                  ) : (
-                    <HiOutlineHeart className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                  )}
-                </motion.button>
+                <div className="absolute top-3 right-3 z-10">
+                  <FavoriteButton propertyId={property.id} />
+                </div>
 
                 {/* Type Badge */}
                 <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full glass-card text-xs font-semibold text-white backdrop-blur-md">
@@ -140,14 +122,16 @@ export default function FeaturedProperties() {
                 </div>
 
                 {/* CTA */}
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600/10 to-blue-500/10 dark:from-purple-600/20 dark:to-blue-500/20 text-purple-600 dark:text-purple-400 text-sm font-semibold hover:from-purple-600 hover:to-blue-500 hover:text-white transition-all duration-300 flex items-center justify-center gap-2"
-                >
-                  View Details
-                  <HiOutlineArrowRight className="w-4 h-4" />
-                </motion.button>
+                <Link href={`/properties/${property.id}`} className="block">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600/10 to-blue-500/10 dark:from-purple-600/20 dark:to-blue-500/20 text-purple-600 dark:text-purple-400 text-sm font-semibold hover:from-purple-600 hover:to-blue-500 hover:text-white transition-all duration-300 flex items-center justify-center gap-2"
+                  >
+                    View Details
+                    <HiOutlineArrowRight className="w-4 h-4" />
+                  </motion.div>
+                </Link>
               </div>
             </motion.div>
           ))}
@@ -160,14 +144,16 @@ export default function FeaturedProperties() {
           viewport={{ once: true }}
           className="text-center mt-12"
         >
-          <motion.button
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full glass-card font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors"
-          >
-            View All Properties
-            <HiOutlineArrowRight className="w-5 h-5" />
-          </motion.button>
+          <Link href="/properties">
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full glass-card font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors cursor-pointer"
+            >
+              View All Properties
+              <HiOutlineArrowRight className="w-5 h-5" />
+            </motion.div>
+          </Link>
         </motion.div>
       </div>
     </section>

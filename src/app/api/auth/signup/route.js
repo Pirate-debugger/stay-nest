@@ -1,6 +1,7 @@
 import clientPromise from '@/lib/mongodb';
 import bcrypt from 'bcryptjs';
 import { NextResponse } from 'next/server';
+import jwt from 'jsonwebtoken';
 
 export async function POST(request) {
   try {
@@ -54,11 +55,17 @@ export async function POST(request) {
       avatar: name.trim().split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2),
     });
 
-    return NextResponse.json(
+    const token = jwt.sign(
+      { userId: result.insertedId.toString(), email: email.toLowerCase().trim() },
+      process.env.JWT_SECRET || 'staynest-dev-secret-key-998877',
+      { expiresIn: '7d' }
+    );
+
+    const response = NextResponse.json(
       {
         message: 'Account created successfully!',
         user: {
-          id: result.insertedId,
+          id: result.insertedId.toString(),
           name: name.trim(),
           email: email.toLowerCase().trim(),
           avatar: name.trim().split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2),
@@ -66,6 +73,16 @@ export async function POST(request) {
       },
       { status: 201 }
     );
+
+    response.cookies.set('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: '/',
+    });
+
+    return response;
   } catch (error) {
     console.error('Signup error:', error);
     return NextResponse.json(

@@ -21,7 +21,7 @@ const rooms = [
     name: 'Premium Double Sharing',
     type: 'Furnished',
     price: '₹4,200/mo',
-    image: 'https://images.unsplash.com/photo-1598928506311-c55ez632b68e?w=800&h=500&fit=crop',
+    image: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&h=500&fit=crop',
   },
   {
     name: 'Executive Studio',

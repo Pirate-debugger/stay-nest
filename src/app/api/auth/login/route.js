@@ -1,6 +1,7 @@
 import clientPromise from '@/lib/mongodb';
 import bcrypt from 'bcryptjs';
 import { NextResponse } from 'next/server';
+import jwt from 'jsonwebtoken';
 
 export async function POST(request) {
   try {
@@ -36,11 +37,17 @@ export async function POST(request) {
       );
     }
 
-    return NextResponse.json(
+    const token = jwt.sign(
+      { userId: user._id.toString(), email: user.email },
+      process.env.JWT_SECRET || 'staynest-dev-secret-key-998877',
+      { expiresIn: '7d' }
+    );
+
+    const response = NextResponse.json(
       {
         message: 'Login successful!',
         user: {
-          id: user._id,
+          id: user._id.toString(),
           name: user.name,
           email: user.email,
           avatar: user.avatar,
@@ -48,6 +55,16 @@ export async function POST(request) {
       },
       { status: 200 }
     );
+
+    response.cookies.set('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: '/',
+    });
+
+    return response;
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(

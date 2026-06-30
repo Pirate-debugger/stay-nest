@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   HiOutlineWifi,
@@ -43,6 +44,7 @@ const itemVariants = {
 };
 
 export default function SearchFilters() {
+  const router = useRouter();
   const [budget, setBudget] = useState(8000);
   const [gender, setGender] = useState('Co-ed');
   const [selectedAmenities, setSelectedAmenities] = useState(['WiFi', 'AC']);
@@ -273,6 +275,10 @@ export default function SearchFilters() {
               {/* Search Button */}
               <motion.div variants={itemVariants}>
                 <motion.button
+                  onClick={() => {
+                    const amenitiesParam = selectedAmenities.join(',');
+                    router.push(`/properties?budget=${budget}&gender=${gender}&amenities=${amenitiesParam}&college=${college}`);
+                  }}
                   whileHover={{ scale: 1.02, y: -2 }}
                   whileTap={{ scale: 0.98 }}
                   className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-500 text-white font-semibold text-base shadow-xl shadow-purple-500/25 hover:shadow-purple-500/40 transition-shadow"

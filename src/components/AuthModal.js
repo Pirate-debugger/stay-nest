@@ -26,12 +26,12 @@ const modalVariants = {
 };
 
 export default function AuthModal({ isOpen, onClose }) {
-  const [isLogin, setIsLogin] = useState(true);
+  const { login, authModalMode, setAuthModalMode, selectedPlan } = useAuth() || {};
+  const isLogin = authModalMode === 'login';
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -82,12 +82,13 @@ export default function AuthModal({ isOpen, onClose }) {
       } else {
         // After signup, auto-login
         login(data.user);
-        setSuccess('Account created! Welcome to StayNest 🎉');
+        const planMsg = selectedPlan ? ` and subscribed to ${selectedPlan} plan!` : '';
+        setSuccess(`Account created! Welcome to StayNest 🎉${planMsg}`);
         setTimeout(() => {
           onClose();
           setFormData({ name: '', email: '', password: '' });
           setSuccess('');
-        }, 1500);
+        }, 2000);
       }
     } catch (err) {
       setError('Network error. Please check your connection.');
@@ -96,7 +97,9 @@ export default function AuthModal({ isOpen, onClose }) {
   };
 
   const switchMode = () => {
-    setIsLogin(!isLogin);
+    if (setAuthModalMode) {
+      setAuthModalMode(isLogin ? 'signup' : 'login');
+    }
     setError('');
     setSuccess('');
     setFormData({ name: '', email: '', password: '' });
